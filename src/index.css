@@ -1,0 +1,254 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #050510;
+  --color-ink-2: #07071a;
+  --color-cyan: #00e5ff;
+  --color-danger: #ff1744;
+  --color-warning: #ff9800;
+  --color-success: #00e676;
+  --color-purple: #8b5cf6;
+  --color-muted: #9ca3af;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --accent: 0, 229, 255; /* runtime-shifting accent, R,G,B */
+}
+
+/*
+ * NOTE: do NOT add an unlayered `* { margin:0; padding:0 }` reset here.
+ * Tailwind v4's preflight already resets margin/padding/box-sizing inside
+ * the base layer, and any unlayered rule would override every utility
+ * (py-32, p-8, mt-6, ...) because unlayered CSS beats @layer rules.
+ */
+
+html {
+  background: #050510;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scroll-padding-top: 90px;
+}
+
+body {
+  background: #050510;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  /* Hide native cursor; custom cursor takes over on pointer devices */
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body {
+    cursor: none;
+  }
+  a,
+  button,
+  [data-hover] {
+    cursor: none;
+  }
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #050510;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 229, 255, 0.25);
+  border-radius: 9px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 229, 255, 0.5);
+}
+
+::selection {
+  background: rgba(0, 229, 255, 0.3);
+  color: #fff;
+}
+
+/* ---------- Utility layers ---------- */
+@layer utilities {
+  .glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .glass-cyan {
+    background: rgba(0, 229, 255, 0.04);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 229, 255, 0.18);
+  }
+  .text-glow-cyan {
+    text-shadow: 0 0 18px rgba(0, 229, 255, 0.65), 0 0 42px rgba(0, 229, 255, 0.35);
+  }
+  .text-glow-red {
+    text-shadow: 0 0 18px rgba(255, 23, 68, 0.7), 0 0 44px rgba(255, 23, 68, 0.4);
+  }
+  .box-glow-cyan {
+    box-shadow: 0 0 26px rgba(0, 229, 255, 0.18), inset 0 0 22px rgba(0, 229, 255, 0.06);
+  }
+  .accent-text {
+    color: rgb(var(--accent));
+  }
+}
+
+/* ---------- Film grain overlay ---------- */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.6s steps(3) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-3%, 2%); }
+  66% { transform: translate(2%, -3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---------- Custom cursor ---------- */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  border-radius: 9999px;
+  transform: translate3d(-50%, -50%, 0);
+  will-change: transform;
+}
+.cursor-dot {
+  width: 7px;
+  height: 7px;
+  background: #00e5ff;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.9);
+}
+.cursor-ring {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(0, 229, 255, 0.55);
+  transition: width 0.22s ease, height 0.22s ease, border-color 0.22s ease,
+    background 0.22s ease;
+}
+.cursor-ring.is-hover {
+  width: 62px;
+  height: 62px;
+  border-color: rgba(0, 229, 255, 0.9);
+  background: rgba(0, 229, 255, 0.08);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-dot,
+  .cursor-ring {
+    display: none;
+  }
+}
+
+/* ---------- Heartbeat pulse for CTA ---------- */
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.45); }
+  15% { transform: scale(1.045); box-shadow: 0 0 0 10px rgba(0, 229, 255, 0); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.045); box-shadow: 0 0 0 14px rgba(0, 229, 255, 0); }
+  60% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 229, 255, 0); }
+}
+.heartbeat {
+  animation: heartbeat 2.4s ease-in-out infinite;
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+
+/* ---------- Glitch title ---------- */
+.glitch {
+  position: relative;
+  display: inline-block;
+  color: #eafdff;
+  text-shadow: 0 0 24px rgba(0, 229, 255, 0.55), 0 0 60px rgba(0, 229, 255, 0.28);
+}
+.glitch[data-done='true']::before,
+.glitch[data-done='true']::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background: #050510;
+  overflow: hidden;
+  clip-path: inset(0 0 0 0);
+}
+.glitch[data-done='true']::before {
+  left: 2px;
+  text-shadow: -2px 0 #ff1744;
+  animation: glitch-a 3.6s infinite linear alternate-reverse;
+}
+.glitch[data-done='true']::after {
+  left: -2px;
+  text-shadow: 2px 0 #00e5ff;
+  animation: glitch-b 2.8s infinite linear alternate-reverse;
+}
+@keyframes glitch-a {
+  0%, 92%, 100% { clip-path: inset(0 0 100% 0); }
+  93% { clip-path: inset(20% 0 55% 0); }
+  95% { clip-path: inset(60% 0 10% 0); }
+  97% { clip-path: inset(8% 0 78% 0); }
+}
+@keyframes glitch-b {
+  0%, 90%, 100% { clip-path: inset(100% 0 0 0); }
+  91% { clip-path: inset(70% 0 12% 0); }
+  94% { clip-path: inset(30% 0 50% 0); }
+  98% { clip-path: inset(48% 0 33% 0); }
+}
+.glitch-caret {
+  display: inline-block;
+  margin-left: 0.04em;
+  color: #00e5ff;
+  animation: caret-blink 0.7s steps(1) infinite;
+  text-shadow: 0 0 18px rgba(0, 229, 255, 0.8);
+}
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
+/* ---------- EKG draw ---------- */
+@keyframes ekg-dash {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ---------- Floating pill bob (per-element duration via inline style) ---------- */
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
